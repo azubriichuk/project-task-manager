@@ -10,7 +10,8 @@
     <h1>Task Manager</h1>
     <nav>
       <a href="categories.html">Categories</a>
-      <button onclick="logout()">Logout</button>
+      <button id="theme-toggle" class="theme-toggle">🌙</button>
+      <button class="logout-btn" onclick="logout()">Logout</button>
     </nav>
   </header>
 
@@ -35,29 +36,28 @@
   <div class="board">
     <div class="column">
       <div class="column-header">
-        <h2>Todo</h2>
+        <h2>Todo <span class="col-count" id="count-todo">0</span></h2>
         <button class="add-task-btn" data-status="todo">+</button>
       </div>
       <div class="column-body" id="col-todo" data-status="todo"></div>
     </div>
     <div class="column">
       <div class="column-header">
-        <h2>In Progress</h2>
+        <h2>In Progress <span class="col-count" id="count-in_progress">0</span></h2>
         <button class="add-task-btn" data-status="in_progress">+</button>
       </div>
       <div class="column-body" id="col-in_progress" data-status="in_progress"></div>
     </div>
     <div class="column">
       <div class="column-header">
-        <h2>Done</h2>
+        <h2>Done <span class="col-count" id="count-done">0</span></h2>
         <button class="add-task-btn" data-status="done">+</button>
       </div>
       <div class="column-body" id="col-done" data-status="done"></div>
     </div>
   </div>
 
-  <!-- Task modal -->
-  <div id="task-modal" class="modal-overlay" style="display:none">
+  <div id="task-modal" class="modal-overlay">
     <div class="modal">
       <button id="modal-close" class="modal-close">&times;</button>
       <h2 id="modal-title">New Task</h2>
@@ -92,6 +92,7 @@
     </div>
   </div>
 
+  <script src="js/theme.js"></script>
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/kanban.js"></script>

@@ -7,15 +7,17 @@
 </head>
 <body class="auth-page">
   <div class="auth-card">
-    <h1>Login</h1>
+    <h1 class="auth-card-title">Task Manager</h1>
+    <p class="auth-card-subtitle">Sign in to your account</p>
     <form id="login-form">
       <label>Email <input type="email" id="email" required></label>
       <label>Password <input type="password" id="password" required></label>
       <p id="error" class="error-msg"></p>
-      <button type="submit">Login</button>
+      <button type="submit">Sign in</button>
     </form>
     <p>No account? <a href="register.html">Register</a></p>
   </div>
+  <script src="js/theme.js"></script>
   <script src="js/api.js"></script>
   <script>
     if (localStorage.getItem('token')) window.location.href = '/index.html';
