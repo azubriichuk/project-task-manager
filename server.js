@@ -18,6 +18,7 @@ app.use('/api/tasks', require('./routes/tasks'));
 app.use('/api/categories', require('./routes/categories'));
 app.use('/api/tags', require('./routes/tags'));
 app.use('/api/tasks/:taskId/subtasks', require('./routes/subtasks'));
+app.use('/api/tasks/:taskId/comments', require('./routes/comments'));
 
 if (require.main === module) {
   const PORT = process.env.PORT || 3000;
