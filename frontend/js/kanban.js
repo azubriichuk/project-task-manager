@@ -48,6 +48,15 @@ const renderCard = (task) => {
       ).join('')}</div>`
     : '';
 
+  const progressHtml = task.subtask_count > 0
+    ? `<div class="subtask-progress">
+        <div class="subtask-progress-mini">
+          <div class="subtask-progress-mini-bar" style="width:${Math.round(task.subtask_done / task.subtask_count * 100)}%"></div>
+        </div>
+        <span>${task.subtask_done}/${task.subtask_count}</span>
+      </div>`
+    : '';
+
   card.innerHTML = `
     <div class="card-header">
       <span class="priority priority-${task.priority}">${task.priority}</span>
@@ -56,10 +65,11 @@ const renderCard = (task) => {
     <div class="card-title">${task.title}</div>
     ${task.description ? `<div class="card-desc">${task.description}</div>` : ''}
     ${tagsHtml}
+    ${progressHtml}
     <div class="card-footer">${dueDateHtml}</div>
   `;
 
-  card.addEventListener('click', () => openModal(task));
+  card.addEventListener('click', () => openSidebar(task));
   card.addEventListener('dragstart', () => {
     draggedId = card.dataset.id;
     card.classList.add('dragging');
@@ -89,7 +99,7 @@ const renderBoard = (tasks) => {
   });
 };
 
-const loadTasks = async () => {
+const loadTasks = window.loadTasks = async () => {
   const status   = document.getElementById('filter-status')?.value || '';
   const category = document.getElementById('filter-category')?.value || '';
   const priority = document.getElementById('filter-priority')?.value || '';
@@ -220,6 +230,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       await api.post('/tasks', data);
     }
     closeModal();
+    if (typeof closeSidebar !== 'undefined') closeSidebar();
     await loadTasks();
   });
 

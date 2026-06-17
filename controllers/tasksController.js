@@ -47,7 +47,9 @@ const getAll = async (req, res) => {
         (SELECT GROUP_CONCAT(tg.id ORDER BY tg.id SEPARATOR ',')
          FROM task_tags tt JOIN tags tg ON tt.tag_id = tg.id WHERE tt.task_id = t.id) AS tag_ids,
         (SELECT GROUP_CONCAT(tg.name ORDER BY tg.id SEPARATOR '|||')
-         FROM task_tags tt JOIN tags tg ON tt.tag_id = tg.id WHERE tt.task_id = t.id) AS tag_names
+         FROM task_tags tt JOIN tags tg ON tt.tag_id = tg.id WHERE tt.task_id = t.id) AS tag_names,
+        (SELECT COUNT(*) FROM subtasks s WHERE s.task_id = t.id) AS subtask_count,
+        (SELECT COUNT(*) FROM subtasks s WHERE s.task_id = t.id AND s.status = 'done') AS subtask_done
       FROM tasks t
       LEFT JOIN categories c ON t.category_id = c.id
       WHERE t.user_id = ?
