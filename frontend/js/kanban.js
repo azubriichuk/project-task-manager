@@ -90,11 +90,11 @@ const renderBoard = (tasks) => {
 };
 
 const loadTasks = async () => {
-  const status   = document.getElementById('filter-status').value;
-  const category = document.getElementById('filter-category').value;
-  const priority = document.getElementById('filter-priority').value;
-  const tag      = document.getElementById('filter-tag').value;
-  const search   = document.getElementById('search-input').value.trim();
+  const status   = document.getElementById('filter-status')?.value || '';
+  const category = document.getElementById('filter-category')?.value || '';
+  const priority = document.getElementById('filter-priority')?.value || '';
+  const tag      = document.getElementById('filter-tag')?.value || '';
+  const search   = document.getElementById('search-input')?.value?.trim() || '';
 
   const params = new URLSearchParams();
   if (status)   params.set('status', status);
@@ -177,14 +177,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   const tags = await api.get('/tags');
-  if (tags) {
+  if (Array.isArray(tags)) {
     const tagFilter = document.getElementById('filter-tag');
-    tags.forEach(t => {
-      const opt = document.createElement('option');
-      opt.value = t.id;
-      opt.textContent = t.name;
-      tagFilter.appendChild(opt);
-    });
+    if (tagFilter) {
+      tags.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = t.name;
+        tagFilter.appendChild(opt);
+      });
+    }
   }
 
   await loadTasks();
