@@ -26,6 +26,19 @@ describe('GET /api/tasks', () => {
     expect(res.body).toHaveLength(1);
     expect(res.body[0].title).toBe('Test task');
   });
+
+  it('includes subtask_count and subtask_done in task response', async () => {
+    pool.execute.mockResolvedValueOnce([[{
+      id: 1, title: 'Task', status: 'todo', priority: 'medium',
+      category_name: null, category_color: null,
+      tag_ids: null, tag_names: null,
+      subtask_count: 3, subtask_done: 1,
+    }]]);
+    const res = await request(app).get('/api/tasks').set(auth);
+    expect(res.status).toBe(200);
+    expect(res.body[0].subtask_count).toBe(3);
+    expect(res.body[0].subtask_done).toBe(1);
+  });
 });
 
 describe('POST /api/tasks', () => {
