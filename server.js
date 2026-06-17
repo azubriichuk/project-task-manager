@@ -16,6 +16,7 @@ app.use(express.static(path.join(__dirname, 'frontend')));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/tasks', require('./routes/tasks'));
 app.use('/api/categories', require('./routes/categories'));
+app.use('/api/tags', require('./routes/tags'));
 
 if (require.main === module) {
   const PORT = process.env.PORT || 3000;
