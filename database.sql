@@ -1,0 +1,32 @@
+CREATE DATABASE IF NOT EXISTS task_manager;
+USE task_manager;
+
+CREATE TABLE users (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  username      VARCHAR(50)  NOT NULL UNIQUE,
+  email         VARCHAR(100) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE categories (
+  id      INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT  NOT NULL,
+  name    VARCHAR(100) NOT NULL,
+  color   CHAR(7)      NOT NULL DEFAULT '#3B82F6',
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE tasks (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  user_id     INT NOT NULL,
+  category_id INT,
+  title       VARCHAR(255) NOT NULL,
+  description TEXT,
+  status      ENUM('todo','in_progress','done') NOT NULL DEFAULT 'todo',
+  priority    ENUM('low','medium','high')       NOT NULL DEFAULT 'medium',
+  due_date    DATE,
+  created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id)     REFERENCES users(id)      ON DELETE CASCADE,
+  FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+);
