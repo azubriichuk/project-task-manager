@@ -105,9 +105,58 @@
     </div>
   </div>
 
+  <div id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-task-info">
+        <h2 id="sidebar-title"></h2>
+        <p id="sidebar-description" class="sidebar-description"></p>
+        <div class="sidebar-meta">
+          <span id="sidebar-status"></span>
+          <span id="sidebar-priority"></span>
+          <span id="sidebar-due"></span>
+        </div>
+        <button id="sidebar-edit-btn" class="btn-secondary">Edit task</button>
+      </div>
+      <button id="sidebar-close" class="sidebar-close">&times;</button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-header">
+        <h3>Subtasks <span id="subtask-progress-label"></span></h3>
+        <button id="subtask-add-btn" class="btn-icon">+</button>
+      </div>
+      <div class="subtask-progress-bar-wrap">
+        <div id="subtask-progress-bar" class="subtask-progress-bar"></div>
+      </div>
+      <ul id="subtask-list" class="subtask-list"></ul>
+      <div id="subtask-new-wrap" class="subtask-new-wrap" style="display:none">
+        <input id="subtask-new-input" type="text" placeholder="Subtask title">
+        <button id="subtask-new-save">Add</button>
+        <button id="subtask-new-cancel" type="button">Cancel</button>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-header">
+        <h3>Comments</h3>
+        <button id="comment-add-btn" class="btn-icon">+</button>
+      </div>
+      <div id="comment-list" class="comment-list"></div>
+      <div id="comment-new-wrap" class="comment-new-wrap" style="display:none">
+        <textarea id="comment-new-input" placeholder="Write a comment... (Markdown supported)"></textarea>
+        <div class="comment-new-actions">
+          <button id="comment-new-save">Add comment</button>
+          <button id="comment-new-cancel" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="js/theme.js"></script>
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/kanban.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="js/sidebar.js"></script>
 </body>
 </html>
