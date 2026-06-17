@@ -7,7 +7,7 @@ const isOverdue = (task) =>
 
 const renderCard = (task) => {
   const card = document.createElement('div');
-  card.className = 'card';
+  card.className = `card card-priority-${task.priority}`;
   card.draggable = true;
   card.dataset.id = task.id;
 
@@ -43,7 +43,10 @@ const renderBoard = (tasks) => {
   ['todo', 'in_progress', 'done'].forEach(status => {
     const col = document.getElementById(`col-${status}`);
     col.innerHTML = '';
-    tasks.filter(t => t.status === status).forEach(t => col.appendChild(renderCard(t)));
+    const statusTasks = tasks.filter(t => t.status === status);
+    statusTasks.forEach(t => col.appendChild(renderCard(t)));
+    const countEl = document.getElementById(`count-${status}`);
+    if (countEl) countEl.textContent = statusTasks.length;
   });
 };
 
@@ -87,11 +90,11 @@ const openModal = (task = null) => {
     document.getElementById('modal-delete').style.display = 'none';
   }
 
-  document.getElementById('task-modal').style.display = 'flex';
+  document.getElementById('task-modal').classList.add('open');
 };
 
 const closeModal = () => {
-  document.getElementById('task-modal').style.display = 'none';
+  document.getElementById('task-modal').classList.remove('open');
   editingTask = null;
 };
 
