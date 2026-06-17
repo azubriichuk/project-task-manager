@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register — Task Manager</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+  <div class="auth-card">
+    <h1>Register</h1>
+    <form id="register-form">
+      <label>Username <input type="text" id="username" required></label>
+      <label>Email <input type="email" id="email" required></label>
+      <label>Password <input type="password" id="password" required></label>
+      <p id="error" class="error-msg"></p>
+      <button type="submit">Register</button>
+    </form>
+    <p>Have an account? <a href="login.html">Login</a></p>
+  </div>
+  <script src="js/api.js"></script>
+  <script>
+    if (localStorage.getItem('token')) window.location.href = '/index.html';
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await api.post('/auth/register', {
+        username: document.getElementById('username').value,
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value,
+      });
+      if (res && res.token) {
+        localStorage.setItem('token', res.token);
+        window.location.href = '/index.html';
+      } else {
+        document.getElementById('error').textContent = res?.error || 'Registration failed';
+      }
+    });
+  </script>
+</body>
+</html>

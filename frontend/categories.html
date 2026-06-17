@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Categories — Task Manager</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Categories</h1>
+    <nav>
+      <a href="index.html">Board</a>
+      <button onclick="logout()">Logout</button>
+    </nav>
+  </header>
+
+  <div class="categories-page">
+    <form id="category-form">
+      <input id="cat-name" placeholder="Category name" required>
+      <input type="color" id="cat-color" value="#3B82F6">
+      <button type="submit">Add</button>
+    </form>
+    <ul id="categories-list"></ul>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/categories.js"></script>
+</body>
+</html>

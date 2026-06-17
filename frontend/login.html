@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login — Task Manager</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+  <div class="auth-card">
+    <h1>Login</h1>
+    <form id="login-form">
+      <label>Email <input type="email" id="email" required></label>
+      <label>Password <input type="password" id="password" required></label>
+      <p id="error" class="error-msg"></p>
+      <button type="submit">Login</button>
+    </form>
+    <p>No account? <a href="register.html">Register</a></p>
+  </div>
+  <script src="js/api.js"></script>
+  <script>
+    if (localStorage.getItem('token')) window.location.href = '/index.html';
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await api.post('/auth/login', {
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value,
+      });
+      if (res && res.token) {
+        localStorage.setItem('token', res.token);
+        window.location.href = '/index.html';
+      } else {
+        document.getElementById('error').textContent = res?.error || 'Login failed';
+      }
+    });
+  </script>
+</body>
+</html>
