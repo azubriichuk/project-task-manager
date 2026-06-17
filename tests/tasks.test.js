@@ -96,3 +96,74 @@ describe('DELETE /api/tasks/:id', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('GET /api/tasks — tags in response', () => {
+  beforeEach(() => pool.execute.mockReset());
+
+  it('parses tag_ids and tag_names into tags array', async () => {
+    pool.execute.mockResolvedValueOnce([[{
+      id: 1, title: 'Task', status: 'todo', priority: 'medium',
+      category_name: null, category_color: null,
+      tag_ids: '3,7', tag_names: 'bug|||urgent',
+    }]]);
+    const res = await request(app).get('/api/tasks').set(auth);
+    expect(res.status).toBe(200);
+    expect(res.body[0].tags).toEqual([
+      { id: 3, name: 'bug' },
+      { id: 7, name: 'urgent' },
+    ]);
+  });
+
+  it('returns empty tags array when task has no tags', async () => {
+    pool.execute.mockResolvedValueOnce([[{
+      id: 1, title: 'Task', status: 'todo', priority: 'medium',
+      category_name: null, category_color: null,
+      tag_ids: null, tag_names: null,
+    }]]);
+    const res = await request(app).get('/api/tasks').set(auth);
+    expect(res.status).toBe(200);
+    expect(res.body[0].tags).toEqual([]);
+  });
+});
+
+describe('POST /api/tasks — with tags', () => {
+  beforeEach(() => pool.execute.mockReset());
+
+  it('saves tags when tags array is provided', async () => {
+    pool.execute
+      .mockResolvedValueOnce([{ insertId: 5 }])           // INSERT task
+      .mockResolvedValueOnce([{}])                          // DELETE task_tags
+      .mockResolvedValueOnce([{}])                          // INSERT IGNORE tags (bug)
+      .mockResolvedValueOnce([[{ id: 1 }]])                 // SELECT tag id (bug)
+      .mockResolvedValueOnce([{}])                          // INSERT IGNORE task_tags (bug)
+      .mockResolvedValueOnce([[{
+        id: 5, title: 'Task', status: 'todo', priority: 'medium',
+        category_name: null, category_color: null,
+        tag_ids: '1', tag_names: 'bug',
+      }]]);                                                  // TASK_SELECT
+    const res = await request(app)
+      .post('/api/tasks')
+      .set(auth)
+      .send({ title: 'Task', tags: ['bug'] });
+    expect(res.status).toBe(201);
+    expect(res.body.tags).toEqual([{ id: 1, name: 'bug' }]);
+  });
+
+  it('does not call saveTags when tags is not provided', async () => {
+    pool.execute
+      .mockResolvedValueOnce([{ insertId: 5 }])
+      .mockResolvedValueOnce([[{
+        id: 5, title: 'Task', status: 'todo', priority: 'medium',
+        category_name: null, category_color: null,
+        tag_ids: null, tag_names: null,
+      }]]);
+    const res = await request(app)
+      .post('/api/tasks')
+      .set(auth)
+      .send({ title: 'Task' });
+    expect(res.status).toBe(201);
+    expect(res.body.tags).toEqual([]);
+    // pool.execute called exactly twice (INSERT + TASK_SELECT), not more
+    expect(pool.execute).toHaveBeenCalledTimes(2);
+  });
+});
