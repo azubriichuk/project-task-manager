@@ -1,0 +1,98 @@
+jest.mock('../db', () => ({ execute: jest.fn() }));
+process.env.JWT_SECRET = 'testsecret';
+
+const request = require('supertest');
+const jwt = require('jsonwebtoken');
+const app = require('../server');
+const pool = require('../db');
+
+const token = jwt.sign({ userId: 1 }, 'testsecret');
+const auth = { Authorization: `Bearer ${token}` };
+
+describe('GET /api/tasks', () => {
+  beforeEach(() => pool.execute.mockReset());
+
+  it('returns 401 without token', async () => {
+    const res = await request(app).get('/api/tasks');
+    expect(res.status).toBe(401);
+  });
+
+  it('returns task list for authenticated user', async () => {
+    pool.execute.mockResolvedValueOnce([[
+      { id: 1, title: 'Test task', status: 'todo', priority: 'medium' }
+    ]]);
+    const res = await request(app).get('/api/tasks').set(auth);
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].title).toBe('Test task');
+  });
+});
+
+describe('POST /api/tasks', () => {
+  beforeEach(() => pool.execute.mockReset());
+
+  it('returns 400 when title is missing', async () => {
+    const res = await request(app).post('/api/tasks').set(auth).send({ status: 'todo' });
+    expect(res.status).toBe(400);
+  });
+
+  it('creates a task and returns it with category info', async () => {
+    pool.execute
+      .mockResolvedValueOnce([{ insertId: 5 }])
+      .mockResolvedValueOnce([[{ id: 5, title: 'New task', status: 'todo', priority: 'medium', category_name: null, category_color: null }]]);
+    const res = await request(app)
+      .post('/api/tasks')
+      .set(auth)
+      .send({ title: 'New task' });
+    expect(res.status).toBe(201);
+    expect(res.body.id).toBe(5);
+    expect(res.body.title).toBe('New task');
+  });
+});
+
+describe('PUT /api/tasks/:id/status', () => {
+  beforeEach(() => pool.execute.mockReset());
+
+  it('returns 400 for invalid status value', async () => {
+    const res = await request(app)
+      .put('/api/tasks/1/status')
+      .set(auth)
+      .send({ status: 'invalid' });
+    expect(res.status).toBe(400);
+  });
+
+  it('updates status successfully', async () => {
+    pool.execute.mockResolvedValueOnce([{ affectedRows: 1 }]);
+    const res = await request(app)
+      .put('/api/tasks/1/status')
+      .set(auth)
+      .send({ status: 'done' });
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('done');
+  });
+
+  it('returns 404 when task not found', async () => {
+    pool.execute.mockResolvedValueOnce([{ affectedRows: 0 }]);
+    const res = await request(app)
+      .put('/api/tasks/99/status')
+      .set(auth)
+      .send({ status: 'done' });
+    expect(res.status).toBe(404);
+  });
+});
+
+describe('DELETE /api/tasks/:id', () => {
+  beforeEach(() => pool.execute.mockReset());
+
+  it('returns 204 on successful delete', async () => {
+    pool.execute.mockResolvedValueOnce([{ affectedRows: 1 }]);
+    const res = await request(app).delete('/api/tasks/1').set(auth);
+    expect(res.status).toBe(204);
+  });
+
+  it('returns 404 when task not found', async () => {
+    pool.execute.mockResolvedValueOnce([{ affectedRows: 0 }]);
+    const res = await request(app).delete('/api/tasks/99').set(auth);
+    expect(res.status).toBe(404);
+  });
+});
