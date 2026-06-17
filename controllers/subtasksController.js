@@ -41,6 +41,8 @@ const create = async (req, res) => {
 
 const update = async (req, res) => {
   const { title, status } = req.body;
+  if (status !== undefined && !['todo', 'done'].includes(status))
+    return res.status(400).json({ error: 'Invalid status' });
   try {
     if (!await getTask(req.params.taskId, req.userId))
       return res.status(404).json({ error: 'Task not found' });

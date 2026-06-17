@@ -74,6 +74,14 @@ describe('PUT /api/tasks/:taskId/subtasks/:id', () => {
     expect(res.body.status).toBe('done');
     expect(res.body.title).toBe('Test');
   });
+
+  it('returns 404 when subtask not found on task', async () => {
+    pool.execute
+      .mockResolvedValueOnce([[{ id: 1 }]])
+      .mockResolvedValueOnce([[]]); // SELECT subtask: not found
+    const res = await request(app).put('/api/tasks/1/subtasks/99').set(auth).send({ status: 'done' });
+    expect(res.status).toBe(404);
+  });
 });
 
 describe('DELETE /api/tasks/:taskId/subtasks/:id', () => {

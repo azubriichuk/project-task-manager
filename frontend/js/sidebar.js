@@ -42,10 +42,11 @@ const renderSubtasks = (subtasks) => {
     li.innerHTML = `
       <span class="subtask-drag-handle">⠿</span>
       <input type="checkbox" class="subtask-checkbox" ${s.status === 'done' ? 'checked' : ''}>
-      <span class="subtask-title ${s.status === 'done' ? 'done' : ''}">${s.title}</span>
+      <span class="subtask-title ${s.status === 'done' ? 'done' : ''}"></span>
       <button class="subtask-delete" title="Delete">&times;</button>
     `;
 
+    li.querySelector('.subtask-title').textContent = s.title;
     li.querySelector('.subtask-checkbox').addEventListener('change', async (e) => {
       await api.put(`/tasks/${sidebarTask.id}/subtasks/${s.id}`, {
         status: e.target.checked ? 'done' : 'todo',
@@ -125,7 +126,7 @@ const renderComments = (comments) => {
           <button class="comment-action-btn comment-delete-btn" title="Delete">✕</button>
         </div>` : ''}
       </div>
-      <div class="comment-body">${marked.parse(c.body)}</div>
+      <div class="comment-body">${DOMPurify.sanitize(marked.parse(c.body))}</div>
     `;
 
     if (isOwn) {
@@ -143,13 +144,14 @@ const renderComments = (comments) => {
 const startEditComment = (div, comment) => {
   div.innerHTML = `
     <div class="comment-edit-wrap">
-      <textarea>${comment.body}</textarea>
+      <textarea></textarea>
       <div class="comment-edit-actions">
         <button class="comment-save-btn">Save</button>
         <button class="comment-cancel-btn" type="button">Cancel</button>
       </div>
     </div>
   `;
+  div.querySelector('textarea').value = comment.body;
   div.querySelector('.comment-save-btn').addEventListener('click', async () => {
     const body = div.querySelector('textarea').value.trim();
     if (!body) return;
