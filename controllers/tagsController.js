@@ -1,5 +1,6 @@
 const pool = require('../db');
 
+// return all tags created by the current user
 const getAll = async (req, res) => {
   try {
     const [rows] = await pool.execute(

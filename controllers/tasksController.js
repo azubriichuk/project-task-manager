@@ -1,5 +1,6 @@
 const pool = require('../db');
 
+// fetch one task with its category and tags in a single query
 const TASK_SELECT = `
   SELECT t.*, c.name AS category_name, c.color AS category_color,
     (SELECT GROUP_CONCAT(tg.id ORDER BY tg.id SEPARATOR ',')
@@ -11,14 +12,16 @@ const TASK_SELECT = `
   WHERE t.id = ?
 `;
 
+// convert GROUP_CONCAT strings from SQL into a tags array
 const parseTags = (row) => {
   const { tag_ids, tag_names, ...rest } = row;
   if (!tag_ids) return { ...rest, tags: [] };
   const ids = tag_ids.split(',');
-  const names = tag_names.split('|||');
+  const names = tag_names.split('|||'); // ||| avoids conflict with commas in tag names
   return { ...rest, tags: ids.map((id, i) => ({ id: Number(id), name: names[i] })) };
 };
 
+// replace all tags for a task: delete existing, then re-insert
 const saveTags = async (taskId, userId, tagNames) => {
   await pool.execute('DELETE FROM task_tags WHERE task_id = ?', [taskId]);
   for (const name of tagNames) {
@@ -39,6 +42,7 @@ const saveTags = async (taskId, userId, tagNames) => {
   }
 };
 
+// return all tasks for the current user, with optional filters
 const getAll = async (req, res) => {
   try {
     const { status, category_id, priority, search, tag_id } = req.query;
@@ -79,6 +83,7 @@ const getAll = async (req, res) => {
   }
 };
 
+// create a new task, optionally with tags
 const create = async (req, res) => {
   const { title, description, status = 'todo', priority = 'medium', due_date, category_id, tags } = req.body;
   if (!title) return res.status(400).json({ error: 'title required' });
@@ -95,6 +100,7 @@ const create = async (req, res) => {
   }
 };
 
+// fully update a task including its tags
 const update = async (req, res) => {
   const { title, description, status, priority, due_date, category_id, tags } = req.body;
   if (!title) return res.status(400).json({ error: 'title required' });
@@ -112,6 +118,7 @@ const update = async (req, res) => {
   }
 };
 
+// update only the status field of a task
 const updateStatus = async (req, res) => {
   const { status } = req.body;
   if (!['todo', 'in_progress', 'done'].includes(status)) {
@@ -129,6 +136,7 @@ const updateStatus = async (req, res) => {
   }
 };
 
+// delete a task and all its subtasks, comments, and tags (cascade in DB)
 const remove = async (req, res) => {
   try {
     const [result] = await pool.execute(

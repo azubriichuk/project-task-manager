@@ -1,5 +1,6 @@
 const pool = require('../db');
 
+// return all categories belonging to the current user
 const getAll = async (req, res) => {
   try {
     const [rows] = await pool.execute(
@@ -12,6 +13,7 @@ const getAll = async (req, res) => {
   }
 };
 
+// create a new category for the current user
 const create = async (req, res) => {
   const { name, color } = req.body;
   if (!name || !color) {
@@ -28,6 +30,7 @@ const create = async (req, res) => {
   }
 };
 
+// update name and color of an existing category
 const update = async (req, res) => {
   const { name, color } = req.body;
   if (!name || !color) {
@@ -45,6 +48,7 @@ const update = async (req, res) => {
   }
 };
 
+// delete a category (tasks in it will have category set to null)
 const remove = async (req, res) => {
   try {
     const [result] = await pool.execute(

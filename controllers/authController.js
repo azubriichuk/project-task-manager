@@ -2,13 +2,14 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const pool = require('../db');
 
+// create a new user account and return a JWT token
 const register = async (req, res) => {
   const { username, email, password } = req.body;
   if (!username || !email || !password) {
     return res.status(400).json({ error: 'All fields required' });
   }
   try {
-    const hash = await bcrypt.hash(password, 10);
+    const hash = await bcrypt.hash(password, 10); // 10 = salt rounds
     const [result] = await pool.execute(
       'INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)',
       [username, email, hash]
@@ -24,6 +25,7 @@ const register = async (req, res) => {
   }
 };
 
+// verify credentials and return a JWT token
 const login = async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
